@@ -29,6 +29,10 @@ export default defineConfig(({ mode }) => {
           target: apiProxyTarget,
           changeOrigin: false,
         },
+        '/q/': {
+          target: apiProxyTarget,
+          changeOrigin: false,
+        },
       },
     },
     test: {
