@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useModalDialog } from '../rooms/useModalDialog.js'
 import * as guestsApi from './guestsApi.js'
 import { useGuests } from './useGuests.js'
@@ -82,7 +82,7 @@ export function GuestsPage({ guestsService = guestsApi }) {
     }
   }, [fieldErrors, validationAttempt])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (guestToDelete || detailGuest) return
     const focusTarget = focusAfterDialogRef.current
     if (focusTarget) { focusAfterDialogRef.current = null; focusTarget.focus() }

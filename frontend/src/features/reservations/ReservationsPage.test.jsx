@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ReservationsPage } from './ReservationsPage.jsx'
 
 const rooms = [{ id: 1, code: '101', name: 'Doble', capacity: 2, status: 'operational' }, { id: 2, code: '102', name: 'Suite', capacity: 3, status: 'operational' }]
@@ -13,6 +13,13 @@ function renderPage(overrides = {}) {
 }
 
 describe('ReservationsPage', () => {
+  // Keep the sample stay in the initial Madrid calendar without freezing UI timers.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-11-09T12:00:00Z'))
+  })
+  afterEach(() => vi.useRealTimers())
+
   it('renders a semantic occupancy grid without exposing guest sensitive data', async () => {
     renderPage()
     expect(await screen.findByRole('table', { name: /Ocupación por habitación y fecha/ })).toBeTruthy()

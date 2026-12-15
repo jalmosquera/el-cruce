@@ -1,3 +1,4 @@
+import { Profiler } from 'react'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { GuestsPage } from './GuestsPage.jsx'
@@ -127,18 +128,29 @@ describe('GuestsPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sí, eliminar Ana López' }))
     expect((await screen.findByRole('alert')).textContent).toContain('Este huésped está asociado a reservas y no se puede eliminar.')
     expect(screen.getByText('Ana López')).toBeTruthy()
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Eliminar huésped Ana López' }))
   })
 
   it('deletes a guest after confirmation and restores focus to the page heading', async () => {
     const service = createService({ listGuests: vi.fn().mockResolvedValue([GUEST]), removeGuest: vi.fn().mockResolvedValue(undefined) })
-    renderPage(service)
+    let dialog
+    let focusOnClose
+    // Sample the first commit without the dialog, before passive effects can mask lost focus.
+    function recordFocus() {
+      if (dialog && !dialog.isConnected) focusOnClose ??= document.activeElement
+    }
+    render(<Profiler id="guests" onRender={recordFocus}><GuestsPage guestsService={service} /></Profiler>)
     await screen.findByRole('table')
     fireEvent.click(screen.getByRole('button', { name: 'Eliminar huésped Ana López' }))
+    dialog = screen.getByRole('alertdialog')
     fireEvent.click(screen.getByRole('button', { name: 'Sí, eliminar Ana López' }))
     expect(await screen.findByText('Huésped Ana López eliminado.')).toBeTruthy()
     expect(service.removeGuest).toHaveBeenCalledWith(1)
     expect(screen.getByText(/Todavía no hay huéspedes registrados/)).toBeTruthy()
     expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Huéspedes' }))
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+    expect(focusOnClose).toBe(screen.getByRole('heading', { name: 'Huéspedes', level: 1 }))
   })
 
   it('handles empty, loading and network error states', async () => {
